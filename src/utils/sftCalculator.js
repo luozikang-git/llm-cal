@@ -10,7 +10,7 @@
  * @param {string} quantType - 量化类型
  * @returns {number} 每参数字节数
  */
-function getBytesPerParam(quantType) {
+export function getBytesPerParam(quantType) {
     const bytesMap = {
         'fp16': 2,    // 2 bytes = 16 bits
         '4bit': 0.5,  // 0.5 bytes = 4 bits
@@ -29,7 +29,7 @@ function getBytesPerParam(quantType) {
  * @param {boolean} useLora - 是否使用LoRA
  * @returns {Object} 训练显存详情
  */
-function calcTrainingVram(model, batchSize, seqLen, quantType, useLora = false) {
+export function calcTrainingVram(model, batchSize, seqLen, quantType, useLora = false) {
     const params = model.params * 1e9;  // 转换为实际参数数量
     const L = model.layers;
     const d = model.dModel;
@@ -75,7 +75,7 @@ function calcTrainingVram(model, batchSize, seqLen, quantType, useLora = false) 
  * @param {string} quantType - 量化方式
  * @returns {Object} 推理显存详情
  */
-function calcInferenceVram(model, seqLen, quantType) {
+export function calcInferenceVram(model, seqLen, quantType) {
     // 1. 权重显存
     const weightVram = model.weightVram[quantType];
 
@@ -109,7 +109,7 @@ function calcInferenceVram(model, seqLen, quantType) {
  * @param {boolean} useLora - 是否使用LoRA
  * @returns {Object} 训练FLOPs详情
  */
-function calcTrainingFlops(model, batchSize, seqLen, steps, useLora = false) {
+export function calcTrainingFlops(model, batchSize, seqLen, steps, useLora = false) {
     const params = model.params * 1e9;
     const tokensPerStep = batchSize * seqLen;
 
@@ -147,7 +147,7 @@ function calcTrainingFlops(model, batchSize, seqLen, steps, useLora = false) {
  * @param {number} seqLen - 序列长度
  * @returns {Object} 推理FLOPs详情
  */
-function calcInferenceFlops(model, seqLen) {
+export function calcInferenceFlops(model, seqLen) {
     const params = model.params * 1e9;
 
     // 推理 FLOPs ≈ 2 × params × tokens
@@ -170,7 +170,7 @@ function calcInferenceFlops(model, seqLen) {
 // ==================== 时间估算 ====================
 
 // GPU 理论算力配置 (TFLOPS for FP16)
-const gpuFlopsConfig = {
+export const gpuFlopsConfig = {
     '24': { name: 'RTX 4090', tflops: 165, memory: 24 },
     '48': { name: 'RTX 6000 Ada', tflops: 180, memory: 48 },
     '80': { name: 'A100', tflops: 312, memory: 80 },
@@ -185,7 +185,7 @@ const gpuFlopsConfig = {
  * @param {number} gpuEfficiency - GPU利用率 (0-1)
  * @returns {Object} 时间估算详情
  */
-function calcTrainingTime(totalFlops, gpuCount, gpuVram, gpuEfficiency = 0.4) {
+export function calcTrainingTime(totalFlops, gpuCount, gpuVram, gpuEfficiency = 0.4) {
     const gpuConfig = gpuFlopsConfig[gpuVram] || gpuFlopsConfig['80'];
     const singleGpuFlops = gpuConfig.tflops * 1e12;  // 转换为FLOPs
 
@@ -217,7 +217,7 @@ function calcTrainingTime(totalFlops, gpuCount, gpuVram, gpuEfficiency = 0.4) {
  * @param {number} gpuEfficiency - GPU利用率
  * @returns {Object} 延迟估算详情
  */
-function calcInferenceLatency(flops, gpuVram, gpuEfficiency = 0.6) {
+export function calcInferenceLatency(flops, gpuVram, gpuEfficiency = 0.6) {
     const gpuConfig = gpuFlopsConfig[gpuVram] || gpuFlopsConfig['80'];
     const singleGpuFlops = gpuConfig.tflops * 1e12;
 
@@ -245,7 +245,7 @@ function calcInferenceLatency(flops, gpuVram, gpuEfficiency = 0.6) {
  * @param {number} steps - 训练步数
  * @returns {Object} 其他资源需求
  */
-function calcOtherResources(model, gpuCount, steps) {
+export function calcOtherResources(model, gpuCount, steps) {
     const params = model.params;
 
     // CPU内存估算 (模型加载 + 数据预处理)
@@ -272,40 +272,6 @@ function calcOtherResources(model, gpuCount, steps) {
 }
 
 /**
- * 格式化大数字
- * @param {number} num - 数字
- * @param {number} decimals - 小数位数
- * @returns {string} 格式化后的字符串
- */
-function formatLargeNumber(num, decimals = 2) {
-    if (num >= 1e15) return (num / 1e15).toFixed(decimals) + ' P';
-    if (num >= 1e12) return (num / 1e12).toFixed(decimals) + ' T';
-    if (num >= 1e9) return (num / 1e9).toFixed(decimals) + ' G';
-    if (num >= 1e6) return (num / 1e6).toFixed(decimals) + ' M';
-    if (num >= 1e3) return (num / 1e3).toFixed(decimals) + ' K';
-    return num.toFixed(decimals);
-}
-
-/**
- * 格式化时间
- * @param {number} hours - 小时数
- * @returns {string} 格式化后的时间字符串
- */
-function formatTime(hours) {
-    if (hours >= 24) {
-        const days = Math.floor(hours / 24);
-        const remainHours = hours % 24;
-        return `${days}天 ${remainHours.toFixed(1)}小时`;
-    } else if (hours >= 1) {
-        return `${hours.toFixed(1)}小时`;
-    } else if (hours >= 1/60) {
-        return `${(hours * 60).toFixed(1)}分钟`;
-    } else {
-        return `${(hours * 3600).toFixed(1)}秒`;
-    }
-}
-
-/**
  * 计算推理时间
  * @param {number} flops - FLOPs
  * @param {number} gpuCount - 显卡数量
@@ -313,7 +279,7 @@ function formatTime(hours) {
  * @param {number} gpuEfficiency - GPU利用率
  * @returns {Object} 推理时间详情
  */
-function calcInferenceTime(flops, gpuCount, gpuVram, gpuEfficiency = 0.6) {
+export function calcInferenceTime(flops, gpuCount, gpuVram, gpuEfficiency = 0.6) {
     const gpuConfig = gpuFlopsConfig[gpuVram] || gpuFlopsConfig['80'];
     const singleGpuFlops = gpuConfig.tflops * 1e12;
 

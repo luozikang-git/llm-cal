@@ -1,6 +1,7 @@
 /**
  * KV Cache 计算工具
  */
+import { moe128kKvFactor, reserveRatio, kvBits } from '../config/modelConfig.js';
 
 /**
  * 计算单请求KV Cache大小
@@ -9,7 +10,7 @@
  * @param {string} modelKey - 模型键名（用于MoE非线性增长修正）
  * @returns {number} KV Cache大小（GB）
  */
-function calcKvCacheSize(model, ctxLen, modelKey) {
+export function calcKvCacheSize(model, ctxLen, modelKey) {
     const ctxLenNum = parseInt(ctxLen.replace('k', '')) * 1024; // 转成token数
     const L = model.layers;       // 层数
     const d = model.dModel;       // 隐藏维度
@@ -35,7 +36,7 @@ function calcKvCacheSize(model, ctxLen, modelKey) {
  * @param {number} singleWeightVram - 单卡权重显存（GB）
  * @returns {Object} 显存分配结果
  */
-function calculateVram(machineCount, gpuCount, gpuVram, singleWeightVram) {
+export function calculateVram(machineCount, gpuCount, gpuVram, singleWeightVram) {
     const totalGpuCount = machineCount * gpuCount;  // 总 GPU 数
     const totalVram = totalGpuCount * gpuVram;
     const totalWeightVram = singleWeightVram;  // 权重只加载一次,分布在所有GPU上
@@ -58,7 +59,7 @@ function calculateVram(machineCount, gpuCount, gpuVram, singleWeightVram) {
  * @param {number} kv128k - 128K上下文KV大小（GB）
  * @returns {Object} 并发数结果
  */
-function calcConcurrency(kvVram, singleKvSize, kv128k) {
+export function calcConcurrency(kvVram, singleKvSize, kv128k) {
     const pureConcurrency = kvVram > 0 ? Math.floor(kvVram / singleKvSize) : 0;
     const remainingKvAfter128k = Math.max(0, kvVram - kv128k);
     const mixedConcurrency = remainingKvAfter128k > 0 ? Math.floor(remainingKvAfter128k / singleKvSize) : 0;

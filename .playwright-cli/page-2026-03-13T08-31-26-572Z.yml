@@ -1,0 +1,165 @@
+- generic [ref=e3]:
+  - navigation [ref=e4]:
+    - generic [ref=e5]: 计算工具集
+    - generic [ref=e6]:
+      - link "📊推理显存计算" [ref=e7] [cursor=pointer]:
+        - /url: "#"
+      - link "🔧SFT训练计算" [ref=e8] [cursor=pointer]:
+        - /url: "#"
+  - main [ref=e9]:
+    - generic [ref=e10]:
+      - heading "大模型部署显存&并发计算工具（支持Llama/DeepSeek/Qwen）" [level=2] [ref=e11]
+      - generic [ref=e12]:
+        - generic [ref=e14]:
+          - heading "基础配置" [level=5] [ref=e15]
+          - separator [ref=e16]
+          - generic [ref=e17]:
+            - generic [ref=e18]: 选择模型
+            - combobox [ref=e19] [cursor=pointer]:
+              - option "Qwen2.5-7B"
+              - option "Qwen2.5-14B"
+              - option "Qwen2.5-32B（MoE）"
+              - option "Qwen2.5-72B"
+              - option "Qwen3-8B" [selected]
+              - option "Qwen3-14B"
+              - option "Qwen3-32B"
+              - option "Qwen3-235B-A22B（MoE）"
+              - option "Llama 3.1-8B"
+              - option "Llama 3.1-70B"
+              - option "Llama 3.1-405B（MoE）"
+              - option "Llama 3.2-1B"
+              - option "Llama 3.2-3B"
+              - option "Llama 3.3-70B"
+              - option "DeepSeek-R1-1.5B"
+              - option "DeepSeek-R1-7B"
+              - option "DeepSeek-R1-14B"
+              - option "DeepSeek-R1-32B"
+              - option "DeepSeek-R1-8B"
+              - option "DeepSeek-R1-70B"
+              - option "DeepSeek-V2.5（MoE）"
+              - option "DeepSeek-V3（MoE）"
+          - generic [ref=e20]:
+            - generic [ref=e21]: 机器数量
+            - combobox [ref=e22] [cursor=pointer]:
+              - option "1 台机器" [selected]
+              - option "2 台机器"
+              - option "3 台机器"
+              - option "4 台机器"
+              - option "5 台机器"
+              - option "6 台机器"
+              - option "7 台机器"
+              - option "8 台机器"
+          - generic [ref=e23]:
+            - generic [ref=e24]: 显卡数量
+            - combobox [ref=e25] [cursor=pointer]:
+              - option "1卡"
+              - option "2卡"
+              - option "4卡"
+              - option "8卡" [selected]
+          - generic [ref=e26]:
+            - generic [ref=e27]: 单卡显存（GB）
+            - combobox [ref=e28] [cursor=pointer]:
+              - option "24GB（RTX 4090）"
+              - option "48GB（RTX 6000 Ada）"
+              - option "80GB（A100）" [selected]
+              - option "64GB（Ascend 910B）"
+              - option "64GB（Ascend 910C）"
+          - generic [ref=e29]:
+            - generic [ref=e30]: 量化方式
+            - combobox [ref=e31] [cursor=pointer]:
+              - option "FP16（不量化）" [selected]
+              - option "4-bit AWQ"
+              - option "FP8"
+              - option "8-bit"
+          - generic [ref=e32]:
+            - generic [ref=e33]: 上下文长度
+            - combobox [ref=e34] [cursor=pointer]:
+              - option "4K"
+              - option "8K" [selected]
+              - option "16K"
+              - option "32K"
+              - option "64K"
+              - option "128K"
+          - button "计算显存&并发" [ref=e35] [cursor=pointer]
+        - generic [ref=e36]:
+          - generic [ref=e37]:
+            - heading "显存分布（GB）" [level=5] [ref=e38]
+            - separator [ref=e39]
+            - img [ref=e41]
+            - generic [ref=e42]:
+              - generic [ref=e43]:
+                - generic [ref=e44]: 总显存
+                - generic [ref=e45]: "640.0"
+                - text: GB
+              - generic [ref=e46]:
+                - generic [ref=e47]: 权重显存
+                - generic [ref=e48]: "16.0"
+                - text: GB
+              - generic [ref=e49]:
+                - generic [ref=e50]: 预留显存
+                - generic [ref=e51]: "51.2"
+                - text: GB
+              - generic [ref=e52]:
+                - generic [ref=e53]: KV Cache显存
+                - generic [ref=e54]: "572.8"
+                - text: GB
+          - generic [ref=e55]:
+            - heading "并发数计算过程" [level=5] [ref=e56]
+            - separator [ref=e57]
+            - generic [ref=e58]:
+              - strong [ref=e59]: 步骤1：基础参数
+              - generic [ref=e60]: 模型：Qwen3-8B（非MoE模型，参数8B） 核心参数：层数=36，隐藏维度=4096 显卡配置：1台 × 8卡 = 8 GPU → 总显存 = 8×80 = 640GB 量化方式：FP16（半精度浮点（不量化），16bit/参数） 单卡权重显存 = 参数量(B) × 16/8(字节) ≈ 16GB
+            - generic [ref=e61]:
+              - strong [ref=e62]: 步骤2：显存分配
+              - generic [ref=e63]: 总权重显存 = 单卡权重显存 × 总GPU数 = 16×8 = 16.0GB 预留显存（8%）= 总显存 × 0.08 = 640×0.08 = 51.2GB KV Cache显存 = 总显存 - 总权重显存 - 预留显存 = 640 - 16.0 - 51.2 = 572.8GB
+            - generic [ref=e64]:
+              - strong [ref=e65]: 步骤3：单请求KV Cache大小（FP8精度）
+              - generic [ref=e66]: 公式：KV Cache(GB) = (层数×上下文token数×2×隐藏维度×精度) / (8×1024³) 代入：(36×8192×2×4096×8) / (8×1024³) = 2.25GB
+            - generic [ref=e67]:
+              - strong [ref=e68]: 步骤4：并发数计算
+              - generic [ref=e69]: 纯8K并发数 = KV Cache显存 ÷ 单请求KV大小 = 572.8 ÷ 2.25 = 254个 混合场景：1个128K（占用36.0GB）→ 剩余KV显存 = 572.8 - 36.0 = 536.8GB 混合场景8K并发数 = 536.8 ÷ 2.25 = 238个
+            - generic [ref=e70]:
+              - heading "最终结果" [level=6] [ref=e71]
+              - generic [ref=e72]:
+                - text: 纯8K上下文并发数：
+                - strong [ref=e73]: "254"
+                - text: 个
+                - text: 混合场景（1个128K + 8K）并发数：
+                - strong [ref=e74]: "238"
+                - text: 个
+          - generic [ref=e75]:
+            - heading "vLLM 执行命令" [level=5] [ref=e76]
+            - separator [ref=e77]
+            - generic [ref=e78]: python -m vllm.entrypoints.openai.api_server \ --model Qwen/Qwen3-8B \ --tensor-parallel-size 8 \ --gpu-memory-utilization 0.92 \ --max-model-len 8192 \ --max-num-seqs 254
+            - table [ref=e80]:
+              - rowgroup [ref=e81]:
+                - row "参数 值 说明" [ref=e82]:
+                  - columnheader "参数" [ref=e83]
+                  - columnheader "值" [ref=e84]
+                  - columnheader "说明" [ref=e85]
+              - rowgroup [ref=e86]:
+                - row "--model Qwen/Qwen3-8B 模型路径（HuggingFace 格式）" [ref=e87]:
+                  - cell "--model" [ref=e88]:
+                    - code [ref=e89]: "--model"
+                  - cell "Qwen/Qwen3-8B" [ref=e90]
+                  - cell "模型路径（HuggingFace 格式）" [ref=e91]
+                - row "--tensor-parallel-size 8 张量并行数（1台 × 8卡 = 8 GPU）" [ref=e92]:
+                  - cell "--tensor-parallel-size" [ref=e93]:
+                    - code [ref=e94]: "--tensor-parallel-size"
+                  - cell "8" [ref=e95]
+                  - cell "张量并行数（1台 × 8卡 = 8 GPU）" [ref=e96]
+                - row "--gpu-memory-utilization 0.92 GPU 显存利用率（预留 8% 给系统）" [ref=e97]:
+                  - cell "--gpu-memory-utilization" [ref=e98]:
+                    - code [ref=e99]: "--gpu-memory-utilization"
+                  - cell "0.92" [ref=e100]
+                  - cell "GPU 显存利用率（预留 8% 给系统）" [ref=e101]
+                - row "--max-model-len 8192 最大上下文长度（8K = 8192 tokens）" [ref=e102]:
+                  - cell "--max-model-len" [ref=e103]:
+                    - code [ref=e104]: "--max-model-len"
+                  - cell "8192" [ref=e105]
+                  - cell "最大上下文长度（8K = 8192 tokens）" [ref=e106]
+                - row "--max-num-seqs 254 最大并发序列数（基于 KV Cache 计算）" [ref=e107]:
+                  - cell "--max-num-seqs" [ref=e108]:
+                    - code [ref=e109]: "--max-num-seqs"
+                  - cell "254" [ref=e110]
+                  - cell "最大并发序列数（基于 KV Cache 计算）" [ref=e111]

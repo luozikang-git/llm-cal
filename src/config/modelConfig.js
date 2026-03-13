@@ -1,5 +1,5 @@
 // 全模型核心参数配置（含Llama/DeepSeek/Qwen，含层数/隐藏维度）
-const modelConfig = {
+export const modelConfig = {
     // ==================== Qwen2.5 系列 ====================
     "qwen25-7b": {
         name: "Qwen2.5-7B",
@@ -236,7 +236,7 @@ const modelConfig = {
 };
 
 // MoE模型128K KV Cache非线性增长系数（实测值）
-const moe128kKvFactor = {
+export const moe128kKvFactor = {
     "qwen25-32b": 6,
     "qwen3-235b": 8,
     "llama31-405b": 8,
@@ -245,15 +245,15 @@ const moe128kKvFactor = {
 };
 
 // 预留显存比例（8%）
-const reserveRatio = 0.08;
+export const reserveRatio = 0.08;
 
 // KV Cache精度（默认FP8=8bit）
-const kvBits = 8;
+export const kvBits = 8;
 
 // ==================== 下拉框选项配置 ====================
 
 // 模型分组配置
-const modelGroups = [
+export const modelGroups = [
     {
         label: "Qwen2.5 系列",
         models: ["qwen25-7b", "qwen25-14b", "qwen25-32b", "qwen25-72b"]
@@ -281,7 +281,7 @@ const modelGroups = [
 ];
 
 // 显卡配置
-const gpuOptions = [
+export const gpuOptions = [
     {
         label: "NVIDIA 显卡",
         options: [
@@ -300,7 +300,7 @@ const gpuOptions = [
 ];
 
 // 机器数量配置
-const machineCountOptions = [
+export const machineCountOptions = [
     { value: "1", text: "1 台机器", selected: true },
     { value: "2", text: "2 台机器" },
     { value: "3", text: "3 台机器" },
@@ -312,7 +312,7 @@ const machineCountOptions = [
 ];
 
 // 显卡数量配置
-const gpuCountOptions = [
+export const gpuCountOptions = [
     { value: "1", text: "1卡" },
     { value: "2", text: "2卡" },
     { value: "4", text: "4卡" },
@@ -320,7 +320,7 @@ const gpuCountOptions = [
 ];
 
 // 量化方式配置
-const quantOptions = [
+export const quantOptions = [
     { value: "fp16", text: "FP16（不量化）", selected: true },
     { value: "4bit", text: "4-bit AWQ" },
     { value: "fp8", text: "FP8" },
@@ -328,7 +328,7 @@ const quantOptions = [
 ];
 
 // 上下文长度配置
-const ctxLenOptions = [
+export const ctxLenOptions = [
     { value: "4k", text: "4K" },
     { value: "8k", text: "8K", selected: true },
     { value: "16k", text: "16K" },
@@ -338,12 +338,12 @@ const ctxLenOptions = [
 ];
 
 // 默认选中的模型
-const defaultModel = "qwen3-8b";
+export const defaultModel = "qwen3-8b";
 
 // ==================== SFT 训练配置 ====================
 
 // Batch Size 配置
-const batchSizeOptions = [
+export const batchSizeOptions = [
     { value: "1", text: "1" },
     { value: "2", text: "2" },
     { value: "4", text: "4" },
@@ -354,7 +354,7 @@ const batchSizeOptions = [
 ];
 
 // 序列长度配置
-const seqLenOptions = [
+export const seqLenOptions = [
     { value: "512", text: "512" },
     { value: "1024", text: "1024" },
     { value: "2048", text: "2048", selected: true },
@@ -364,11 +364,35 @@ const seqLenOptions = [
 ];
 
 // 训练步数配置
-const stepsOptions = [
+export const stepsOptions = [
     { value: "100", text: "100" },
     { value: "500", text: "500" },
     { value: "1000", text: "1000", selected: true },
     { value: "2000", text: "2000" },
     { value: "5000", text: "5000" },
     { value: "10000", text: "10000" }
+];
+
+// ==================== 预训练配置 ====================
+
+// 训练Tokens规模配置
+export const totalTokensOptions = [
+    { value: "10", text: "10B tokens" },
+    { value: "50", text: "50B tokens" },
+    { value: "100", text: "100B tokens", selected: true },
+    { value: "500", text: "500B tokens" },
+    { value: "1000", text: "1T tokens" },
+    { value: "2000", text: "2T tokens" }
+];
+
+// 激活重计算策略配置
+export const activationTypeOptions = [
+    { value: "selective", text: "Selective（推荐）", selected: true },
+    { value: "full", text: "Full（省显存）" }
+];
+
+// 分布式效率配置
+export const efficiencyOptions = [
+    { value: "single", text: "单机多卡 (NVLink, 60%)", selected: true },
+    { value: "multi", text: "多机多卡 (IB, 50%)" }
 ];
