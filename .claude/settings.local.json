@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node:*)",
+      "Bash(start http-server验证计算页面:*)",
+      "Skill(playwright-cli)",
+      "Bash(playwright-cli:*)",
+      "Bash(python:*)",
+      "Bash(npx:*)",
+      "Bash(start:*)",
+      "Bash(curl:*)"
+    ]
+  }
+}
